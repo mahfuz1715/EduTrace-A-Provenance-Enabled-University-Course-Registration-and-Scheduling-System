@@ -313,55 +313,10 @@ Run the SQL initialization before starting the GUI. On Free 26ai, the applicatio
 
 The GUI uses a development server and supplied demonstration passwords; it is suitable for a controlled local course demonstration, **not a production authentication or security deployment**. The optional GUI shows provenance administration rather than a complete multi-role student/faculty portal.
 
-## 9. Files for Demonstration and Assessment
+## 9. ## Team Members
 
-### 9.1 Screenshot capture checklist
-
-**Suggested core evidence for the course report:** schema/trigger execution, one representative why-/where-/how-provenance result each, `PASS: 38 FAIL: 0` with rollback check, the live dashboard, a filtered audit log and timeline, and a GUI action with its corresponding audit entries. The detailed table below is an extended capture guide, **not** a requirement to include every screenshot.
-
-Use SQL Developer's **F5 / Script Output** for script-level evidence. For individual SELECT statements, **Ctrl+Enter / Query Result** is often easier to read and capture. A useful screenshot should show the SQL statement or query heading, its actual result, and the active **EDUTRACE** connection. Avoid cropping away error messages.
-
-| Evidence ID | Capture during execution | What the screenshot should demonstrate |
-|---|---|---|
-| DB-01 | After `EduTrace_full_setup.sql` | Successful schema, trigger, procedure, and seed execution in Script Output; inspect the entire output for errors first |
-| DB-02 | `SELECT * FROM user_errors;` | No compilation errors; also record any failures if present |
-| DB-03 | `SELECT object_name, object_type, status FROM user_objects WHERE status <> 'VALID';` | No invalid objects |
-| DB-04 | `SELECT * FROM vw_provenance_log ORDER BY audit_id;` | Real audit events, including actor, operation, time, and old/new values |
-| Q-01 | `09_provenance_queries.sql`, Q1a and Q1c | Registration history and a reverse explanation of the current status |
-| Q-02 | Q2a and Q2b | Where-provenance: actors, modified tables, and specific actions |
-| Q-03 | Q3a and Q3c | Faculty assignment history and original source |
-| Q-04 | Q4a and Q4c | Room/time changes and the last state of a deleted booking |
-| Q-05 | Q5a and Q5c | Registration-to-enrollment audit lineage and consistency verification |
-| TEST-01 | `10_tests.sql` | A representative set of actual T01–T38 PASS/FAIL lines |
-| TEST-02 | End of `10_tests.sql` | Actual `PASS: ... FAIL: ...` summary and test-data rollback check |
-| GUI-01 | Successful `/login` and `/` visit | Flask interface connected to the populated Oracle database |
-| GUI-02 | `/log` with a selected filter | Table/actor/operation/date filtering over real audit rows |
-| GUI-03 | `/timeline/<table>/<record_id>` | A record's chronological old/new changes |
-| GUI-04 | `/actions` followed by `/log` | A committed GUI action and its corresponding new database audit event |
-
-For Q1–Q5, **the brief asks for at least five provenance queries**; the file contains 17 queries in five groups. Capture more outputs if the instructor expects every query to be evidenced. If a result is empty, preserve the screenshot and investigate the scenario rather than manufacturing rows. Use only actual observed test counts in the report.
-
-### 9.2 Hand-off to the report team
-
-Provide teammates with the database and GUI screenshots above, together with `02_schema.sql`, `03_audit_tables.sql`, and `05_triggers.sql` for their schema diagram and technical explanation. The course brief calls for a separate final report containing the introduction, schema diagram, audit-table design, triggers/procedures, provenance query interpretation, optional GUI demonstration, challenges, conclusion, and references.
-
-**Submission boundary:** This repository is the implementation plus technical documentation. The academic report, its final schema diagram, captured result screenshots, and actual database execution evidence are separate deliverables and are not represented as completed by this ZIP.
-
-## 10. Implementation Notes and Scope Boundaries
-
-- The sample dataset uses a university course-registration scenario and includes demonstration faculty, students, courses, schedules, and registration activity. It is not a production university record system.
-- The selected data changes are tracked through audit tables and triggers. The project does not claim comprehensive historical versioning of every operational table or Oracle Flashback configuration.
-- Only the chosen critical entities and derived enrollment counts have dedicated provenance tables.
-- Role-sensitive actor tracking relies on the Flask application calling `PKG_PROV_CTX.SET_ACTOR`. SQL Developer sessions without an actor identifier fall back to the Oracle database user.
-- Enrollment-audit rows contain a direct reference to the originating registration audit event.
-- Faculty overlapping-lecture validation is implemented, but room scheduling prevents duplicate **identical** timeslots rather than every possible partially overlapping timeslot.
-- The SQL scripts contain concise purpose-oriented comments for critical schema constraints, audit mechanisms, causal lineage, procedures, and provenance queries. They avoid redundant line-by-line commentary.
-- Local evidence confirms successful Oracle Free 26ai setup, 17 provenance queries, 38 passing automated tests, and a Flask-admin registration that produced both registration and enrollment-count audit events. This does not constitute independent testing on every machine.
-- The previous GUI layout was exercised against the live backend. The redesigned six-template frontend has been template-rendered and layout-reviewed; repeat a short live smoke test after deploying it.
-
-## 11. Reference Materials
-
-1. East West University, Department of Computer Science and Engineering, *CSE464: Lab 06 — Data Provenance in Oracle*, course handout.
-2. *CSE464: Advanced Database Systems — Provenance-Enabled RDBMS*, term-project requirements and evaluation brief.
-3. Oracle Database documentation: SQL, PL/SQL triggers, stored procedures, and client connections.
-4. Flask and python-oracledb documentation for Python-based, database-backed web applications.
+| Name | Student ID |
+|---|---|
+| Mahfuz Uddin Ahmed | 2023-1-60-207 |
+| Shawna Akter | 2023-1-60-071 |
+| Nafisha Islam | 2023-3-60-510 |
