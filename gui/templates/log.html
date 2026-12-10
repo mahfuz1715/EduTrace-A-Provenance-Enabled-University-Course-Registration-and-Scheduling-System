@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Audit Explorer{% endblock %}
+{% block breadcrumb %}Audit explorer{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div><span class="eyebrow">Provenance explorer</span><h1>Audit log</h1><p>Investigate data modifications by source, actor, operation, and date. Open any record to inspect its full change history.</p></div>
+  <div class="page-actions"><a class="button button-secondary" href="{{ url_for('dashboard') }}"><svg class="icon icon-sm"><use href="#ic-back"/></svg> Overview</a></div>
+</section>
+
+<section class="card section-gap" aria-label="Filter audit records">
+  <div class="card-heading"><div><h2>Refine your search</h2><p class="card-desc">Combine filters to narrow the provenance results</p></div><span class="section-count"><svg class="icon icon-sm" style="display:inline;vertical-align:middle;margin-right:3px"><use href="#ic-filter"/></svg> Filters</span></div>
+  <form class="filters" method="get" action="{{ url_for('log') }}">
+    <div class="field"><label for="filter-table">Source table</label><select id="filter-table" name="table"><option value="">All tables</option>{% for t in tables %}<option value="{{ t }}" {{ 'selected' if f.table == t else '' }}>{{ t }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="filter-user">Performed by</label><select id="filter-user" name="user"><option value="">All actors</option>{% for u in users %}<option value="{{ u }}" {{ 'selected' if f.user == u else '' }}>{{ u }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="filter-op">Operation</label><select id="filter-op" name="op"><option value="">All types</option>{% for o in ops %}<option value="{{ o }}" {{ 'selected' if f.op == o else '' }}>{{ o }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="filter-start">From</label><input id="filter-start" type="date" name="dfrom" value="{{ f.dfrom }}"></div>
+    <div class="field"><label for="filter-end">To</label><input id="filter-end" type="date" name="dto" value="{{ f.dto }}"></div>
+    <button class="filter-button" type="submit"><svg class="icon icon-sm"><use href="#ic-filter"/></svg> Apply</button>
+    <a class="filter-clear" href="{{ url_for('log') }}">Clear all</a>
+  </form>
+</section>
+
+<section class="card" aria-label="Filtered audit log results">
+  <div class="card-heading"><div><h2>Change history</h2><p class="card-desc">{{ rows|length }} record(s) shown &middot; newest first &middot; maximum 500</p></div><span class="section-count">{{ rows|length }} results</span></div>
+  <div class="data-table-wrap"><table class="data-table audit-table">
+    <thead><tr><th scope="col">Audit ID</th><th scope="col">Date &amp; time</th><th scope="col">Source</th><th scope="col">Record</th><th scope="col">Action</th><th scope="col">Actor</th><th scope="col">Previous vs. new value</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="mono">#{{ r.audit_id }}</td><td class="mono time-cell">{{ r.operation_time|ts }}</td><td class="source-cell">{{ r.source_table }}</td>
+        <td><a class="table-link" href="{{ url_for('timeline', table=r.source_table.split('(')[0], record_id=r.record_id) }}">#{{ r.record_id }}<svg class="icon icon-sm"><use href="#ic-chevron"/></svg></a></td>
+        <td><span class="tag {{ r.operation_type }}">{{ r.operation_type }}</span></td>
+        <td class="actor-cell"><span class="cell-primary">{{ r.performed_by }}</span><span class="actor-sub">DB: {{ r.db_user }}</span></td>
+        <td class="change-cell">
+          <table class="diff" aria-label="Old and new values for audit {{ r.audit_id }}"><thead><tr><th>Field</th><th>Old</th><th>New</th></tr></thead><tbody>
+          {% for d in r.diff %}<tr><td>{{ d.field }}</td><td class="{{ 'changed old' if d.changed else '' }}">{{ d.old }}</td><td class="{{ 'changed new' if d.changed else '' }}">{{ d.new }}</td></tr>{% else %}<tr><td colspan="3" class="small-note">No field-level values</td></tr>{% endfor %}
+          </tbody></table>
+        </td>
+      </tr>
+      {% else %}<tr><td colspan="7" class="empty-state"><svg class="icon"><use href="#ic-search"/></svg>No audit records match these filters. Try clearing or adjusting them.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

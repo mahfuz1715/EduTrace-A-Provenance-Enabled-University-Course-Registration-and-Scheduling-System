@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Try Actions{% endblock %}
+{% block breadcrumb %}Try actions{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div><span class="eyebrow">Database interaction</span><h1>Try an action</h1><p>Perform a real database operation through Oracle stored procedures, then inspect the resulting provenance trail.</p></div>
+  <div class="page-actions"><a class="button button-secondary" href="{{ url_for('log') }}"><svg class="icon icon-sm"><use href="#ic-activity"/></svg> View audit log</a></div>
+</section>
+
+<div class="action-info"><svg class="icon"><use href="#ic-info"/></svg><span>These actions update the database. Successful changes are recorded with <strong>{{ actor }}</strong> as the actor and can be inspected in the audit explorer.</span></div>
+
+<section class="actions-grid" aria-label="Database actions">
+  <article class="card action-card">
+    <span class="action-icon"><svg class="icon icon-lg"><use href="#ic-plus"/></svg></span>
+    <h2>Register a student</h2><p class="action-desc">Enroll a student in an available course section.</p>
+    <form method="post" action="{{ url_for('actions') }}">
+      <input type="hidden" name="kind" value="register">
+      <div class="action-form-fields">
+        <div class="field"><label for="register-student">Student</label><select id="register-student" name="student_id" required>{% for s in students %}<option value="{{ s.student_id }}">{{ s.student_id_no }} - {{ s.student_name }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="register-section">Course section</label><select id="register-section" name="section_id" required>{% for s in sections %}<option value="{{ s.section_id }}">{{ s.label }} ({{ s.enrolled_count }}/{{ s.seat_capacity }})</option>{% endfor %}</select></div>
+      </div>
+      <button class="button" type="submit"><svg class="icon icon-sm"><use href="#ic-plus"/></svg> Register student <svg class="icon icon-sm" style="margin-left:auto"><use href="#ic-arrow"/></svg></button>
+    </form>
+  </article>
+
+  <article class="card action-card">
+    <span class="action-icon"><svg class="icon icon-lg"><use href="#ic-minus"/></svg></span>
+    <h2>Drop a registration</h2><p class="action-desc">Update an active course registration to dropped.</p>
+    <form method="post" action="{{ url_for('actions') }}">
+      <input type="hidden" name="kind" value="drop">
+      <div class="action-form-fields"><div class="field"><label for="drop-registration">Active registration</label><select id="drop-registration" name="reg_id" required>{% for r in regs %}<option value="{{ r.reg_id }}">{{ r.label }}</option>{% endfor %}</select></div></div>
+      <button class="button" type="submit"><svg class="icon icon-sm"><use href="#ic-minus"/></svg> Drop registration <svg class="icon icon-sm" style="margin-left:auto"><use href="#ic-arrow"/></svg></button>
+    </form>
+  </article>
+
+  <article class="card action-card">
+    <span class="action-icon"><svg class="icon icon-lg"><use href="#ic-user-check"/></svg></span>
+    <h2>Assign faculty</h2><p class="action-desc">Assign or unassign an instructor for a course section.</p>
+    <form method="post" action="{{ url_for('actions') }}">
+      <input type="hidden" name="kind" value="assign">
+      <div class="action-form-fields">
+        <div class="field"><label for="assign-section">Course section</label><select id="assign-section" name="section_id" required>{% for s in sections %}<option value="{{ s.section_id }}">{{ s.label }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="assign-faculty">Faculty member</label><select id="assign-faculty" name="faculty_id"><option value="">(none)</option>{% for f in faculties %}<option value="{{ f.faculty_id }}">{{ f.faculty_name }}</option>{% endfor %}</select></div>
+      </div>
+      <button class="button" type="submit"><svg class="icon icon-sm"><use href="#ic-user-check"/></svg> Save assignment <svg class="icon icon-sm" style="margin-left:auto"><use href="#ic-arrow"/></svg></button>
+    </form>
+  </article>
+</section>
+
+<div class="action-explainer"><strong>How to verify the operation</strong><p>After a successful action, open the audit explorer to see the INSERT or UPDATE, actor, timestamp, and previous/new values. Related enrollment changes are also logged.</p></div>
+{% endblock %}

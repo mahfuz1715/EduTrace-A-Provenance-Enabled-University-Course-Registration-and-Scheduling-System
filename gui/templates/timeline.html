@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Record Timeline{% endblock %}
+{% block breadcrumb %}Record timeline{% endblock %}
+{% block content %}
+<div class="timeline-back"><a class="text-link" href="{{ url_for('log') }}"><svg class="icon icon-sm"><use href="#ic-back"/></svg> Back to audit explorer</a></div>
+<section class="page-header">
+  <div><span class="eyebrow">Record-level provenance</span><h1>Change timeline</h1><p>Complete recorded history for <strong>{{ table }}</strong>, record <strong>#{{ record_id }}</strong>.</p></div>
+  <div class="page-actions"><span class="section-count">{{ rows|length }} recorded event(s)</span></div>
+</section>
+
+<section class="card section-gap" style="background:linear-gradient(110deg,#fdfdff,#f4f6ff)" aria-label="Record identity">
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <div style="height:46px;width:46px;border-radius:13px;background:#e9edff;color:#4458d4;display:grid;place-items:center"><svg class="icon icon-xl"><use href="#ic-database"/></svg></div>
+    <div><span class="eyebrow" style="font-size:9px">Tracked database record</span><h2 style="font-size:20px;margin-top:4px">{{ table }} <span class="muted">/ #{{ record_id }}</span></h2></div>
+    <span class="section-count" style="margin-left:auto">Old &rarr; New changes</span>
+  </div>
+</section>
+
+{% if rows %}
+<section class="timeline-stream" aria-label="Chronological change history">
+  {% for r in rows %}
+  <article class="timeline-event">
+    <div class="event-top"><span class="tag {{ r.operation_type }}">{{ r.operation_type }}</span><span class="event-name">{{ r.source_table }}</span><span class="event-id">Audit #{{ r.audit_id }}</span></div>
+    <div class="event-meta"><span><svg class="icon icon-sm"><use href="#ic-clock"/></svg> {{ r.operation_time|ts }}</span><span><svg class="icon icon-sm"><use href="#ic-users"/></svg> {{ r.performed_by }}</span></div>
+    <table class="diff" aria-label="Old and new values for event {{ r.audit_id }}"><thead><tr><th scope="col">Field</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody>
+      {% for d in r.diff %}<tr><td>{{ d.field }}</td><td class="{{ 'changed old' if d.changed else '' }}">{{ d.old }}</td><td class="{{ 'changed new' if d.changed else '' }}">{{ d.new }}</td></tr>
+      {% else %}<tr><td colspan="3">No field-level values recorded.</td></tr>{% endfor %}
+    </tbody></table>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<section class="card" style="text-align:center;padding:55px 20px"><div style="display:inline-grid;place-items:center;width:56px;height:56px;border-radius:16px;background:#f1f3ff;color:#6374d4;margin-bottom:15px"><svg class="icon icon-xl"><use href="#ic-clock"/></svg></div><h2>No recorded history</h2><p class="muted">No provenance entries have been recorded for this database record.</p><a class="button" href="{{ url_for('log') }}">Explore audit log</a></section>
+{% endif %}
+{% endblock %}

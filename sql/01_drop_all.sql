@@ -1,0 +1,53 @@
+SET SQLBLANKLINES ON
+SET DEFINE OFF
+
+-- Rebuild step: remove only the project's known objects; existing audit history is lost.
+
+DECLARE
+  -- Missing objects are tolerated so that the setup can start with an empty schema.
+  PROCEDURE drop_it(p_sql IN VARCHAR2) IS
+  BEGIN
+    EXECUTE IMMEDIATE p_sql;
+  EXCEPTION
+    WHEN OTHERS THEN NULL;   
+  END;
+BEGIN
+  
+  FOR v IN (SELECT column_value AS n FROM TABLE(SYS.ODCIVARCHAR2LIST(
+              'VW_STUDENT_ROUTINE','VW_FACULTY_SCHEDULE','VW_PROVENANCE_LOG',
+              'VW_REGISTRATION_LATEST','VW_ENROLLMENT_CONSISTENCY'))) LOOP
+    drop_it('DROP VIEW ' || v.n);
+  END LOOP;
+
+  
+  FOR p IN (SELECT column_value AS n FROM TABLE(SYS.ODCIVARCHAR2LIST(
+              'SP_REGISTER_STUDENT','SP_DROP_REGISTRATION','SP_ASSIGN_FACULTY',
+              'SP_ADD_SCHEDULE','SP_MOVE_SCHEDULE','SP_DELETE_SCHEDULE',
+              'SP_SET_ACTIVE_SEMESTER','SP_ADJUST_ENROLLMENT'))) LOOP
+    drop_it('DROP PROCEDURE ' || p.n);
+  END LOOP;
+  FOR f IN (SELECT column_value AS n FROM TABLE(SYS.ODCIVARCHAR2LIST(
+              'FN_ROOM_DESC','FN_SLOT_DESC','FN_STUDENT_ID','FN_FACULTY_ID',
+              'FN_ROOM_ID','FN_SLOT_ID','FN_SECTION_ID','FN_REG_ID'))) LOOP
+    drop_it('DROP FUNCTION ' || f.n);
+  END LOOP;
+  drop_it('DROP PACKAGE pkg_prov_ctx');
+
+  
+  FOR t IN (SELECT column_value AS n FROM TABLE(SYS.ODCIVARCHAR2LIST(
+              'ENROLLMENT_AUDIT','REGISTRATION_AUDIT','FACULTY_ASSIGNMENT_AUDIT',
+              'SCHEDULE_AUDIT','REGISTRATIONS','SCHEDULES','SECTIONS','STUDENTS',
+              'FACULTIES','COURSES','TIMESLOTS','CLASSROOMS','SEMESTERS',
+              'DEPARTMENTS','USERS'))) LOOP
+    drop_it('DROP TABLE ' || t.n || ' CASCADE CONSTRAINTS PURGE');
+  END LOOP;
+
+  
+  FOR s IN (SELECT column_value AS n FROM TABLE(SYS.ODCIVARCHAR2LIST(
+              'SEQ_USERS','SEQ_DEPARTMENTS','SEQ_SEMESTERS','SEQ_CLASSROOMS',
+              'SEQ_TIMESLOTS','SEQ_FACULTIES','SEQ_STUDENTS','SEQ_COURSES',
+              'SEQ_SECTIONS','SEQ_SCHEDULES','SEQ_REGISTRATIONS','SEQ_AUDIT'))) LOOP
+    drop_it('DROP SEQUENCE ' || s.n);
+  END LOOP;
+END;
+/

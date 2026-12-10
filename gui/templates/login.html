@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Administrator Sign In{% endblock %}
+{% block unauthenticated %}
+<div class="auth-page">
+  <aside class="auth-brand-panel">
+    <a class="brand" href="{{ url_for('login') }}"><span class="brand-mark"><svg class="icon icon-lg"><use href="#ic-layers"/></svg></span><span><span class="brand-name">Edu<em>Trace</em></span><span class="brand-tagline">Data provenance system</span></span></a>
+    <div class="auth-hero-content">
+      <span class="auth-eyebrow">CSE464 &middot; Advanced Database Systems</span>
+      <h1>Understand the data.<br><span>Trace the change.</span></h1>
+      <p>An Oracle-backed academic provenance workspace for exploring audit histories, record lineage, and changes to student registrations, faculty assignments, and schedules.</p>
+      <div class="auth-feature-list"><span>Data lineage</span><span>Audit trails</span><span>Record history</span></div>
+      <div class="auth-art" aria-hidden="true"><div class="auth-art-line"></div><div class="auth-art-node"><svg class="icon"><use href="#ic-database"/></svg></div><div class="auth-art-node"><svg class="icon"><use href="#ic-activity"/></svg></div><div class="auth-art-node"><svg class="icon"><use href="#ic-shield"/></svg></div></div>
+    </div>
+    <div class="auth-brand-footer">EduTrace &middot; Provenance-enabled relational database &middot; Academic demonstration</div>
+  </aside>
+  <main class="auth-form-panel">
+    <div class="auth-form-wrap">
+      <div class="auth-form-symbol"><svg class="icon icon-xl"><use href="#ic-lock"/></svg></div>
+      <h2>Welcome back</h2><p>Sign in to access the EduTrace administrative workspace.</p>
+      <div class="auth-flashes">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% for cat, msg in messages %}<div class="flash {{ cat }}" role="alert"><svg class="icon"><use href="{{ '#ic-check' if cat == 'ok' else '#ic-info' }}"/></svg>{{ msg }}</div>{% endfor %}
+        {% endwith %}
+      </div>
+      <div class="card auth-login-card">
+        <form method="post" action="{{ url_for('login') }}">
+          <div class="field"><label for="login-username">Username</label><input id="login-username" name="username" autocomplete="username" value="admin" placeholder="Enter your username" required></div>
+          <div class="field"><label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></div>
+          <button class="button" type="submit">Sign in to workspace <svg class="icon icon-sm" style="margin-left:auto"><use href="#ic-arrow"/></svg></button>
+        </form>
+      </div>
+      <div class="auth-footnote"><svg class="icon icon-sm"><use href="#ic-info"/></svg> Administrator access &middot; Academic demo environment</div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+{% block content %}
+<section class="card" style="max-width:460px;margin:60px auto;text-align:center"><h2>You are already signed in</h2><p class="muted">Continue to your EduTrace workspace.</p><a class="button" href="{{ url_for('dashboard') }}">Open dashboard <svg class="icon icon-sm"><use href="#ic-arrow"/></svg></a></section>
+{% endblock %}
