@@ -313,7 +313,7 @@ Run the SQL initialization before starting the GUI. On Free 26ai, the applicatio
 
 The GUI uses a development server and supplied demonstration passwords; it is suitable for a controlled local course demonstration, **not a production authentication or security deployment**. The optional GUI shows provenance administration rather than a complete multi-role student/faculty portal.
 
-## 9. ## Team Members
+## 9 Team Members
 
 | Name | Student ID |
 |---|---|
